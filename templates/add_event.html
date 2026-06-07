@@ -1,0 +1,74 @@
+<!-- templates/add_event.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow" style="width: 30rem;">
+        <div class="card-header bg-success text-white text-center">
+            <h3>📅 Добавить однодневное событие</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_event') }}">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Название события:</label>
+                    <input type="text" id="title" name="title" class="form-control" required 
+                           placeholder="Например: День рождения, Конференция, Встреча">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="event_date" class="form-label">Дата события:</label>
+                    <input type="date" id="event_date" name="event_date" class="form-control" required>
+                    <small class="text-muted">Можно выбрать любую дату</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Описание (необязательно):</label>
+                    <textarea id="description" name="description" class="form-control" rows="3" 
+                              placeholder="Дополнительная информация о событии"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="color" class="form-label">Цвет для диаграммы:</label>
+                    <div class="input-group">
+                        <input type="color" id="color" name="color" class="form-control form-control-color" 
+                               value="#e74c3c" title="Выберите цвет">
+                        <input type="text" class="form-control" id="colorText" value="#e74c3c" readonly>
+                    </div>
+                    <small class="form-text text-muted">
+                        Этот цвет будет использоваться для отображения события в диаграмме Ганта
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn btn-success w-100">📅 Добавить событие</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    ← Назад к панели
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const colorPicker = document.getElementById('color');
+    const colorText = document.getElementById('colorText');
+    const eventDateInput = document.getElementById('event_date');
+    
+    // Устанавливаем сегодняшнюю дату по умолчанию
+    const today = new Date().toISOString().split('T')[0];
+    eventDateInput.value = today;
+    
+    colorPicker.addEventListener('change', function() {
+        colorText.value = this.value;
+    });
+    
+    colorText.addEventListener('input', function() {
+        if (this.value.match(/^#[0-9A-F]{6}$/i)) {
+            colorPicker.value = this.value;
+        }
+    });
+});
+</script>
+{% endblock %}

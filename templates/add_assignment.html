@@ -1,0 +1,148 @@
+<!-- templates/add_assignment.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow" style="width: 35rem;">
+        <div class="card-header bg-warning text-dark text-center">
+            <h3>📝 Добавить работу</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_assignment') }}">
+                <div class="mb-3">
+                    <label for="subject_id" class="form-label">Предмет:</label>
+                    <select id="subject_id" name="subject_id" class="form-control" required>
+                        <option value="">Выберите предмет</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if not subjects %}
+                        <small class="form-text text-muted">
+                            <a href="{{ url_for('add_subject') }}">Сначала добавьте предмет</a>
+                        </small>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="work_type_id" class="form-label">Тип работы:</label>
+                    <select id="work_type_id" name="work_type_id" class="form-control" required>
+                        <option value="">Выберите тип работы</option>
+                        {% for work_type in work_types %}
+                            <option value="{{ work_type.id }}">
+                                {{ work_type.name }}
+                                {% if work_type.is_default %}(стандартный){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if not work_types %}
+                        <small class="form-text text-muted">
+                            <a href="{{ url_for('add_work_type') }}">Добавить новый тип работы</a>
+                        </small>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="title" class="form-label">Название работы:</label>
+                    <input type="text" id="title" name="title" class="form-control" required 
+                           placeholder="Например: Контрольная работа №1">
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="start_date" class="form-label">Дата начала:</label>
+                            <input type="date" id="start_date" name="start_date" class="form-control" required>
+                            <small class="text-muted">Можно выбрать любую дату, включая прошлые</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="end_date" class="form-label">Дата окончания:</label>
+                            <input type="date" id="end_date" name="end_date" class="form-control" required>
+                            <small class="text-muted">Должна быть не раньше даты начала</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Описание (необязательно):</label>
+                    <textarea id="description" name="description" class="form-control" rows="3" 
+                              placeholder="Дополнительная информация о работе"></textarea>
+                </div>
+                
+                <div class="alert alert-info">
+                    <small>
+                        <strong>Подсказка:</strong> Дата начала может быть в прошлом без ограничений. 
+                        Это позволяет отслеживать уже начатые работы и добавлять информацию о прошлых заданиях.
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn btn-warning w-100" 
+                        {% if not subjects or not work_types %}disabled{% endif %}>
+                    📝 Добавить работу
+                </button>
+                
+                {% if not subjects or not work_types %}
+                <div class="alert alert-warning mt-3">
+                    <small>
+                        Для добавления работы необходимо иметь хотя бы один предмет и один тип работы.
+                    </small>
+                </div>
+                {% endif %}
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    ← Назад к панели
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Устанавливаем сегодняшнюю дату по умолчанию
+    startDateInput.value = today;
+    endDateInput.value = today;
+    
+    // ВАЖНО: Явно убираем все ограничения на даты
+    startDateInput.removeAttribute('min');
+    startDateInput.removeAttribute('max');
+    
+    // Для поля окончания устанавливаем минимум только после выбора даты начала
+    
+    // Проверка даты окончания - она должна быть не раньше даты начала
+    function validateDates() {
+        if (startDateInput.value && endDateInput.value) {
+            if (startDateInput.value > endDateInput.value) {
+                endDateInput.setCustomValidity('Дата окончания должна быть позже или равна дате начала');
+                endDateInput.reportValidity();
+            } else {
+                endDateInput.setCustomValidity('');
+            }
+        }
+    }
+    
+    // Автоматически обновляем минимальную дату окончания при изменении даты начала
+    startDateInput.addEventListener('change', function() {
+        if (this.value) {
+            endDateInput.min = this.value;
+            // Если дата окончания раньше новой даты начала, обновляем её
+            if (endDateInput.value && endDateInput.value < this.value) {
+                endDateInput.value = this.value;
+            }
+        }
+        validateDates();
+    });
+    
+    endDateInput.addEventListener('change', validateDates);
+    
+    // Демонстрируем возможность выбора прошлых дат
+    console.log('Поле даты начала настроено без ограничений. Можно выбрать любую дату.');
+});</script>
+{% endblock %}

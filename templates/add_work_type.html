@@ -1,0 +1,36 @@
+<!-- templates/add_work_type.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow" style="width: 30rem;">
+        <div class="card-header bg-primary text-white text-center">
+            <h3>🏷️ Добавить тип работы</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_work_type') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Название типа работы:</label>
+                    <input type="text" id="name" name="name" class="form-control" required 
+                           placeholder="Например: Реферат, Презентация">
+                </div>
+                
+                <div class="alert alert-info">
+                    <small>
+                        <strong>Информация:</strong> Стандартные типы работ (Контрольная работа, 
+                        Лабораторная работа, Курсовая работа и др.) уже доступны для всех пользователей. 
+                        Здесь вы можете добавить свои собственные типы работ.
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">➕ Добавить тип работы</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    ← Назад к панели
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

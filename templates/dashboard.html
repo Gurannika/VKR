@@ -1,0 +1,698 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1 class="welcome-title">
+                <span class="icon">👋</span>
+                Добро пожаловать, {{ full_name.split()[1] if full_name.split()|length > 1 else full_name }}!
+            </h1>
+                <a href="{{ url_for('todos') }}" class="btn-primary">
+                    <span class="icon">✓</span>
+                    TODO List
+                </a>
+            <div class="header-actions">
+                <a href="{{ url_for('gantt_view') }}" class="btn-primary">
+                    <span class="icon">📊</span>
+                    Диаграмма Ганта
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn-secondary">
+                    <span class="icon">🚪</span>
+                    Выйти
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        {% if workload_alerts %}
+        <div class="workload-alert" style="background-color: #fff3cd; border-radius: 1rem; border-left: 5px solid #ffc107; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+            <h4 style="color: #856404; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="icon">⚠️</span> Внимание: Перегрузка ресурсов!
+            </h4>
+            <p style="color: #856404; margin-bottom: 1rem; font-size: 0.95rem;">
+                Алгоритм выявил дни с пиковой учебной нагрузкой. Рекомендуется перераспределить задачи:
+            </p>
+            <hr style="border-top: 1px solid #ffe8a1; margin-bottom: 1rem; opacity: 0.5;">
+            <ul style="color: #856404; margin-bottom: 0; padding-left: 1.5rem; font-size: 0.95rem;">
+                {% for alert in workload_alerts %}
+                <li style="margin-bottom: 0.3rem;">
+                    <strong>{{ alert.end_date.strftime('%d.%m.%Y') }}</strong>: дедлайнов — {{ alert.task_count }} шт. (<em>{{ alert.overlapping_tasks }}</em>)
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon subjects">📚</div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ subjects|length }}</div>
+                        <div class="stat-label">Предметов</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon assignments">📝</div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ assignments|length }}</div>
+                        <div class="stat-label">Работ</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon events">📅</div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ events|length }}</div>
+                        <div class="stat-label">События</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon work-types">🏷️</div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ work_types|length }}</div>
+                        <div class="stat-label">Типов работ</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="actions-section">
+            <h2 class="section-title">🚀 Быстрые действия</h2>
+            <div class="actions-grid">
+                <a href="{{ url_for('add_subject') }}" class="action-card">
+                    <div class="action-icon subjects">📚</div>
+                    <div class="action-content">
+                        <h3>Добавить предмет</h3>
+                        <p>Создать новый учебный предмет</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('add_assignment') }}" class="action-card">
+                    <div class="action-icon assignments">📝</div>
+                    <div class="action-content">
+                        <h3>Добавить работу</h3>
+                        <p>Запланировать новое задание</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('add_event') }}" class="action-card">
+                    <div class="action-icon events">📅</div>
+                    <div class="action-content">
+                        <h3>Добавить событие</h3>
+                        <p>Создать однодневное событие</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('add_work_type') }}" class="action-card">
+                    <div class="action-icon work-types">🏷️</div>
+                    <div class="action-content">
+                        <h3>Добавить тип работы</h3>
+                        <p>Создать новый тип задания</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Content Tabs -->
+        <section class="content-section">
+            <div class="tabs-container">
+                <div class="tabs-nav">
+                    <button class="tab-button active" data-tab="overview">
+                        <span class="icon">🏠</span>
+                        Обзор
+                    </button>
+                    <button class="tab-button" data-tab="assignments">
+                        <span class="icon">📝</span>
+                        Работы
+                        <span class="tab-count">{{ assignments|length }}</span>
+                    </button>
+                    <button class="tab-button" data-tab="events">
+                        <span class="icon">📅</span>
+                        События
+                        <span class="tab-count">{{ events|length }}</span>
+                    </button>
+                    <button class="tab-button" data-tab="subjects">
+                        <span class="icon">📚</span>
+                        Предметы
+                        <span class="tab-count">{{ subjects|length }}</span>
+                    </button>
+                </div>
+
+                <div class="tabs-content">
+                    <!-- Overview Tab -->
+                    <div class="tab-pane active" id="overview">
+                        <div class="overview-grid">
+                            <!-- Recent Assignments -->
+                            <div class="overview-section">
+                                <h3 class="overview-title">📝 Последние работы</h3>
+                                {% if assignments %}
+                                    <div class="recent-items">
+                                        {% for assignment in assignments[:3] %}
+                                        <div class="recent-item" style="border-left-color: {{ assignment.subject_color }};">
+                                            <div class="item-content">
+                                                <h4>{{ assignment.title }}</h4>
+                                                <p>{{ assignment.subject_name }} • {{ assignment.work_type_name }}</p>
+                                                <div class="item-meta">
+                                                    <span class="dates">{{ assignment.start_date.strftime('%d.%m') }} - {{ assignment.end_date.strftime('%d.%m') }}</span>
+                                                    <span class="status status-{{ assignment.status }}">
+                                                        {% if assignment.status == 'planned' %}Запланировано
+                                                        {% elif assignment.status == 'in_progress' %}В процессе
+                                                        {% else %}Выполнено{% endif %}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                        {% if assignments|length > 3 %}
+                                        <button class="show-more" onclick="switchTab('assignments')">
+                                            Показать все ({{ assignments|length }})
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <p>Нет работ</p>
+                                        <a href="{{ url_for('add_assignment') }}" class="btn-link">Добавить первую работу</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Upcoming Events -->
+                            <div class="overview-section">
+                                <h3 class="overview-title">📅 Ближайшие события</h3>
+                                {% if events %}
+                                    <div class="recent-items">
+                                        {% for event in events[:3] %}
+                                        <div class="recent-item">
+                                            <div class="item-content">
+                                                <h4>{{ event.title }}</h4>
+                                                <p>{{ event.description[:60] }}{% if event.description|length > 60 %}...{% endif %}</p>
+                                                <div class="item-meta">
+                                                    <span class="event-date" style="background-color: {{ event.color }};">
+                                                        {{ event.event_date.strftime('%d.%m.%Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                        {% if events|length > 3 %}
+                                        <button class="show-more" onclick="switchTab('events')">
+                                            Показать все ({{ events|length }})
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <div class="empty-state">
+                                        <p>Нет событий</p>
+                                        <a href="{{ url_for('add_event') }}" class="btn-link">Добавить первое событие</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assignments Tab -->
+                    <div class="tab-pane" id="assignments">
+                        {% if assignments %}
+                            <div class="items-grid">
+                                {% for assignment in assignments %}
+                                <div class="item-card" onclick="openModal('assignmentModal{{ assignment.id }}')">
+                                    <div class="item-header has-badge" style="background: linear-gradient(135deg, {{ assignment.subject_color }}22, {{ assignment.subject_color }}44);">
+                                        <h3 class="item-title" title="{{ assignment.title }}">{{ assignment.title }}</h3>
+                                        <span class="item-type-badge" title="{{ assignment.work_type_name }}">{{ assignment.work_type_name }}</span>
+                                    </div>
+                                    <div class="item-body">
+                                        <p class="item-subject">
+                                            <span class="subject-color" style="background-color: {{ assignment.subject_color }};"></span>
+                                            {{ assignment.subject_name }}
+                                        </p>
+                                        <p class="item-dates">{{ assignment.start_date.strftime('%d.%m.%Y') }} - {{ assignment.end_date.strftime('%d.%m.%Y') }}</p>
+                                        <span class="status status-{{ assignment.status }}">
+                                            {% if assignment.status == 'planned' %}Запланировано
+                                            {% elif assignment.status == 'in_progress' %}В процессе
+                                            {% else %}Выполнено{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state-large">
+                                <div class="empty-icon">📝</div>
+                                <h3>Нет работ</h3>
+                                <p>Добавьте свою первую работу, чтобы начать планирование</p>
+                                <a href="{{ url_for('add_assignment') }}" class="btn-primary">Добавить работу</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Events Tab -->
+                    <div class="tab-pane" id="events">
+                        {% if events %}
+                            <div class="items-grid">
+                                {% for event in events %}
+                                <div class="item-card" onclick="openModal('eventModal{{ event.id }}')">
+                                    <div class="item-header" style="background: linear-gradient(135deg, {{ event.color }}22, {{ event.color }}44);">
+                                        <h3>{{ event.title }}</h3>
+                                        <span class="event-date" style="background-color: {{ event.color }};">
+                                            {{ event.event_date.strftime('%d.%m') }}
+                                        </span>
+                                    </div>
+                                    <div class="item-body">
+                                        <p>{{ event.description or 'Нет описания' }}</p>
+                                        <p class="item-dates">{{ event.event_date.strftime('%d.%m.%Y') }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state-large">
+                                <div class="empty-icon">📅</div>
+                                <h3>Нет событий</h3>
+                                <p>Добавьте свое первое событие</p>
+                                <a href="{{ url_for('add_event') }}" class="btn-primary">Добавить событие</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Subjects Tab -->
+                    <div class="tab-pane" id="subjects">
+                        {% if subjects %}
+                            <div class="items-grid">
+                                {% for subject in subjects %}
+                                <div class="item-card" onclick="openModal('subjectModal{{ subject.id }}')">
+                                    <div class="item-header" style="background: linear-gradient(135deg, {{ subject.color }}22, {{ subject.color }}44);">
+                                        <h3>
+                                            <span class="subject-color" style="background-color: {{ subject.color }};"></span>
+                                            {{ subject.name }}
+                                        </h3>
+                                    </div>
+                                    <div class="item-body">
+                                        <p>{{ subject.description or 'Нет описания' }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="empty-state-large">
+                                <div class="empty-icon">📚</div>
+                                <h3>Нет предметов</h3>
+                                <p>Добавьте свой первый предмет</p>
+                                <a href="{{ url_for('add_subject') }}" class="btn-primary">Добавить предмет</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Карточка Таймера Помодоро -->
+        <div class="card shadow mb-4 mt-4 stat-card">
+            <div class="card-header bg-danger text-white text-center">
+                <h5 class="mb-0">🍅 Таймер Помодоро</h5>
+            </div>
+            <div class="card-body text-center">
+                <!-- Само время -->
+                <h1 id="pomodoro-time" class="display-1 fw-bold text-dark" style="font-size: 4rem;">25:00</h1>
+                <h5 id="pomodoro-status" class="text-muted mb-4">Время сфокусироваться!</h5>
+                
+                <!-- Кнопки управления -->
+                <div class="btn-group mb-3" role="group">
+                    <button id="btn-start" class="btn btn-success">▶ Старт</button>
+                    <button id="btn-pause" class="btn btn-warning">⏸ Пауза</button>
+                    <button id="btn-reset" class="btn btn-secondary">🔄 Сброс</button>
+                </div>
+                
+                <!-- Переключение режимов -->
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button id="btn-mode-work" class="btn btn-outline-danger btn-sm active">💻 Работа (25 мин)</button>
+                    <button id="btn-mode-break" class="btn btn-outline-success btn-sm">☕ Отдых (5 мин)</button>
+                </div>
+
+                <!-- Ползунок громкости -->
+                <div class="d-flex align-items-center justify-content-center gap-2 mt-3">
+                    <span class="text-muted small">🔈</span>
+                    <input type="range" class="form-range" id="volume-control" min="0" max="1" step="0.1" value="0.5" style="width: 150px;">
+                    <span class="text-muted small">🔊</span>
+                </div>
+
+                <!-- Скрытый плеер (здесь более громкий звук классического будильника) -->
+                <audio id="pomodoro-sound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" loop preload="auto"></audio>
+            </div>
+        </div>
+
+        <!-- Красивое модальное окно Bootstrap (вместо alert) -->
+        <div class="modal" id="pomodoroModal">
+            <div class="modal-content" style="text-align: center; max-width: 400px;">
+                <div class="modal-header" style="background-color: #ffc107; justify-content: center; border-bottom: none;">
+                    <h3 style="margin: 0; color: #333;">⏰ Время вышло!</h3>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <h5 id="pomodoro-modal-text" style="margin-bottom: 1.5rem; color: #333;">Помидорка готова! Пора отдохнуть.</h5>
+                    <button type="button" id="btn-stop-alarm" style="background: #667eea; color: white; width: 100%; border: none; padding: 0.8rem; border-radius: 0.7rem; font-size: 1.1rem; cursor: pointer; transition: 0.3s;">ОК, понял</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modals -->
+{% for subject in subjects %}
+<div class="modal" id="subjectModal{{ subject.id }}">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>{{ subject.name }}</h3>
+            <button class="modal-close" onclick="closeModal('subjectModal{{ subject.id }}')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p><strong>Описание:</strong> {{ subject.description or 'Нет описания' }}</p>
+            <p><strong>Цвет:</strong> <span class="color-preview" style="background-color: {{ subject.color }};"></span> {{ subject.color }}</p>
+            <p><strong>Создано:</strong> {{ subject.created_at.strftime('%d.%m.%Y') if subject.created_at else 'Неизвестно' }}</p>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for assignment in assignments %}
+<div class="modal" id="assignmentModal{{ assignment.id }}">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>{{ assignment.title }}</h3>
+            <button class="modal-close" onclick="closeModal('assignmentModal{{ assignment.id }}')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p><strong>Предмет:</strong> {{ assignment.subject_name }}</p>
+            <p><strong>Тип работы:</strong> {{ assignment.work_type_name }}</p>
+            <p><strong>Период:</strong> {{ assignment.start_date.strftime('%d.%m.%Y') }} - {{ assignment.end_date.strftime('%d.%m.%Y') }}</p>
+            <p><strong>Описание:</strong> {{ assignment.description or 'Нет описания' }}</p>
+            <p><strong>Статус:</strong>
+                <span class="status status-{{ assignment.status }}">
+                    {% if assignment.status == 'planned' %}Запланировано
+                    {% elif assignment.status == 'in_progress' %}В процессе
+                    {% else %}Выполнено{% endif %}
+                </span>
+            </p>
+        </div>
+
+        <div class="modal-body">
+            <p><strong>Предмет:</strong> {{ assignment.subject_name }}</p>
+            <p><strong>Тип работы:</strong> {{ assignment.work_type_name }}</p>
+            <p><strong>Период:</strong> {{ assignment.start_date.strftime('%d.%m.%Y') }} - {{ assignment.end_date.strftime('%d.%m.%Y') }}</p>
+            <p><strong>Статус:</strong> {{ assignment.status }}</p>
+            
+            <hr>
+            <div style="display: flex; gap: 10px; margin-top: 1rem;">
+                <a href="{{ url_for('edit_assignment', assignment_id=assignment.id) }}" class="btn-link" style="background: #f0ad4e; text-decoration: none;">✏️ Изменить</a>
+                
+                <form action="{{ url_for('delete_assignment', assignment_id=assignment.id) }}" method="POST" onsubmit="return confirm('Точно удалить эту работу?');">
+                    <button type="submit" class="btn-link" style="background: #d9534f; border: none;">🗑️ Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for event in events %}
+<div class="modal" id="eventModal{{ event.id }}">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>{{ event.title }}</h3>
+            <button class="modal-close" onclick="closeModal('eventModal{{ event.id }}')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p><strong>Дата:</strong> {{ event.event_date.strftime('%d.%m.%Y') }}</p>
+            <p><strong>Описание:</strong> {{ event.description or 'Нет описания' }}</p>
+            <p><strong>Цвет:</strong> <span class="color-preview" style="background-color: {{ event.color }};"></span> {{ event.color }}</p>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+
+<style>
+/* Reset and Base Styles */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: #333; }
+
+.dashboard-container { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Header */
+.dashboard-header { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding: 1rem 2rem; }
+.header-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+.welcome-title { color: white; font-size: 1.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+.header-actions { display: flex; gap: 1rem; }
+
+/* Buttons */
+.btn-primary, .btn-secondary, .btn-link { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; border-radius: 0.7rem; text-decoration: none; font-weight: 500; transition: all 0.3s ease; border: none; cursor: pointer; }
+.btn-primary { background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.3); }
+.btn-primary:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+.btn-secondary { background: rgba(0, 0, 0, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.2); }
+.btn-link { background: #667eea; color: white; font-size: 0.9rem; padding: 0.5rem 1rem; }
+
+/* Main Content */
+.dashboard-main { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+.section-title { color: white; margin-bottom: 1.5rem; font-size: 1.3rem; font-weight: 600; }
+
+/* Stats Section */
+.stats-section { margin-bottom: 3rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.stat-card { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; padding: 1.5rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease; }
+.stat-card:hover { transform: translateY(-5px); }
+.stat-icon { font-size: 2.5rem; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.stat-icon.subjects { background: linear-gradient(135deg, #667eea, #764ba2); }
+.stat-icon.assignments { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.stat-icon.events { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.stat-icon.work-types { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.stat-number { font-size: 2rem; font-weight: 700; color: #333; }
+.stat-label { color: #666; font-size: 0.9rem; }
+
+/* Actions Section */
+.actions-section { margin-bottom: 3rem; }
+actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+.action-card { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; padding: 1.5rem; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 1rem; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+.action-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15); }
+.action-icon { font-size: 2rem; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.action-content h3 { margin-bottom: 0.3rem; color: #333; }
+.action-content p { color: #666; font-size: 0.9rem; }
+
+/* Content Section */
+.content-section { background: rgba(255, 255, 255, 0.95); border-radius: 1rem; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+.tabs-nav { display: flex; background: #f8f9fa; border-bottom: 1px solid #e9ecef; overflow-x: auto; }
+.tab-button { background: none; border: none; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; font-size: 0.95rem; }
+.tab-button:hover { background: #e9ecef; }
+.tab-button.active { background: white; border-bottom: 3px solid #667eea; color: #667eea; }
+.tab-count { background: #667eea; color: white; border-radius: 10px; padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+.tabs-content { padding: 2rem; min-height: 400px; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Overview */
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; }
+.overview-title { margin-bottom: 1rem; color: #333; font-size: 1.1rem; }
+.recent-items { display: flex; flex-direction: column; gap: 1rem; }
+.recent-item { background: #f8f9fa; border-radius: 0.7rem; padding: 1rem; border-left: 4px solid #667eea; }
+.item-content h4 { margin-bottom: 0.3rem; color: #333; }
+.item-content p { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+.status { padding: 0.2rem 0.5rem; border-radius: 0.3rem; font-size: 0.8rem; font-weight: 500; }
+.status-planned { background: #e9ecef; color: #6c757d; }
+.status-in_progress { background: #fff3cd; color: #856404; }
+.status-completed { background: #d4edda; color: #155724; }
+.event-date { padding: 0.3rem 0.7rem; border-radius: 0.5rem; color: white; font-size: 0.8rem; font-weight: 500; }
+
+/* Items Grid */
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.item-card { background: white; border-radius: 0.7rem; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; cursor: pointer; position: relative; }
+.item-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); }
+.item-header { padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+.item-header h3 { margin: 0; color: #333; display: flex; align-items: center; gap: 0.5rem; }
+.item-body { padding: 1rem; padding-top: 0; }
+.subject-color { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+/* Empty States */
+.empty-state { text-align: center; padding: 2rem; color: #666; }
+.empty-state-large { text-align: center; padding: 3rem; color: #666; }
+.empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+/* Modals */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; backdrop-filter: blur(5px); }
+.modal-content { background: white; margin: 10% auto; border-radius: 1rem; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+.modal-header { padding: 1.5rem; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center; }
+.modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+.modal-body { padding: 1.5rem; }
+.color-preview { width: 16px; height: 16px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+
+/* Mobile Styles */
+@media (max-width: 768px) {
+    .dashboard-header { padding: 1rem; }
+    .header-content { flex-direction: column; gap: 1rem; text-align: center; }
+    .welcome-title { font-size: 1.4rem; }
+    .dashboard-main { padding: 1rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .actions-grid { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .items-grid { grid-template-columns: 1fr; }
+    .tabs-nav { flex-wrap: wrap; }
+    .tab-button { flex: 1; min-width: 100px; }
+    .tabs-content { padding: 1rem; }
+}
+
+@media (max-width: 480px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .stat-card { padding: 1rem; }
+    .stat-icon { width: 50px; height: 50px; font-size: 2rem; }
+    .stat-number { font-size: 1.5rem; }
+}
+
+/* --- OVERRIDES: аккуратный бейдж типа работы + двухстрочный заголовок --- */
+.item-card .item-header { position: relative; padding: 12px 16px 10px 16px; border-bottom: 1px solid rgba(0,0,0,0.06); min-height: 64px; display: block; }
+.item-card .item-title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 96px; }
+.item-card .item-type-badge { position: absolute; top: 10px; right: 12px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 10px; font-size: .9rem; font-weight: 600; color: #2b2b2b; background: rgba(255,255,255,.9); border: 1px solid rgba(0,0,0,.06); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.06); backdrop-filter: saturate(120%) blur(2px); }
+.item-card .item-type-badge:hover { box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+@media (max-width: 640px) {
+  .item-card .item-type-badge { position: static; display: inline-block; margin-top: 6px; max-width: 100%; }
+  .item-card .item-title { padding-right: 0; }
+}
+</style>
+
+<script>
+// Tab functionality
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+    document.getElementById(tabName).classList.add('active');
+}
+
+document.querySelectorAll('.tab-button').forEach(button => {
+    button.addEventListener('click', () => { const tabName = button.getAttribute('data-tab'); switchTab(tabName); });
+});
+
+// Modal functionality
+function openModal(modalId) { document.getElementById(modalId).style.display = 'block'; document.body.style.overflow = 'hidden'; }
+function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; document.body.style.overflow = 'auto'; }
+window.addEventListener('click', (e) => { if (e.target.classList.contains('modal')) { e.target.style.display = 'none'; document.body.style.overflow = 'auto'; } });
+
+function showMore(tabName){ switchTab(tabName); }
+
+// таймер
+document.addEventListener('DOMContentLoaded', function() {
+        let timer;
+        let timeLeft = 25 * 60; 
+        let isRunning = false;
+        let currentMode = 'work';
+
+        // Элементы интерфейса
+        const timeDisplay = document.getElementById('pomodoro-time');
+        const statusDisplay = document.getElementById('pomodoro-status');
+        const btnStart = document.getElementById('btn-start');
+        const btnPause = document.getElementById('btn-pause');
+        const btnReset = document.getElementById('btn-reset');
+        const btnModeWork = document.getElementById('btn-mode-work');
+        const btnModeBreak = document.getElementById('btn-mode-break');
+        
+        // Новые элементы для звука и всплывающего окна
+        const alarmSound = document.getElementById('pomodoro-sound');
+        const volumeControl = document.getElementById('volume-control');
+        const modalElement = document.getElementById('pomodoroModal');
+        const modalText = document.getElementById('pomodoro-modal-text');
+        const btnStopAlarm = document.getElementById('btn-stop-alarm');
+
+        // Установка начальной громкости (берется из ползунка)
+        alarmSound.volume = volumeControl.value;
+
+        // Обработчик ползунка: меняет громкость на лету
+        volumeControl.addEventListener('input', function() {
+            alarmSound.volume = this.value;
+        });
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            timer = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timer);
+                    isRunning = false;
+                    
+                    alarmSound.play().catch(e => console.log(e));
+                    
+                    modalText.textContent = currentMode === 'work' ? 'Помидорка готова! Пора отдохнуть ☕' : 'Отдых окончен! Пора за работу 💻';
+                    openModal('pomodoroModal');
+                }
+            }, 1000);
+        }
+
+        btnStopAlarm.addEventListener('click', function() {
+            alarmSound.pause();         
+            alarmSound.currentTime = 0; 
+            closeModal('pomodoroModal'); 
+            resetTimer();               
+        });
+
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = currentMode === 'work' ? 25 * 60 : 5 * 60;
+            updateDisplay();
+        }
+
+        function setWorkMode() {
+            currentMode = 'work';
+            statusDisplay.textContent = 'Время сфокусироваться!';
+            btnModeWork.classList.add('active');
+            btnModeBreak.classList.remove('active');
+            resetTimer();
+        }
+
+        function setBreakMode() {
+            currentMode = 'break';
+            statusDisplay.textContent = 'Время отдохнуть!';
+            btnModeBreak.classList.add('active');
+            btnModeWork.classList.remove('active');
+            resetTimer();
+        }
+
+        btnStart.addEventListener('click', startTimer);
+        btnPause.addEventListener('click', pauseTimer);
+        btnReset.addEventListener('click', resetTimer);
+        btnModeWork.addEventListener('click', setWorkMode);
+        btnModeBreak.addEventListener('click', setBreakMode);
+
+        window.addEventListener('click', (e) => { 
+            if (e.target.classList.contains('modal')) { 
+                e.target.style.display = 'none'; 
+                document.body.style.overflow = 'auto'; 
+                
+                if (e.target.id === 'pomodoroModal') {
+                    const sound = document.getElementById('pomodoro-sound');
+                    if (sound) {
+                        sound.pause();
+                        sound.currentTime = 0;
+                    }
+                    document.getElementById('btn-reset').click(); 
+                }
+            } 
+        });
+        updateDisplay();
+    });
+</script>
+
+{% endblock %}

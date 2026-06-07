@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+    <h2 style="margin-bottom: 1.5rem;">✏️ Редактировать работу</h2>
+    
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Название</label>
+            <input type="text" name="title" class="form-control" value="{{ assignment.title }}" required>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Предмет</label>
+            <select name="subject_id" class="form-select" required>
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}" {% if subject.id == assignment.subject_id %}selected{% endif %}>{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Тип работы</label>
+            <select name="work_type_id" class="form-select" required>
+                {% for wt in work_types %}
+                <option value="{{ wt.id }}" {% if wt.id == assignment.work_type_id %}selected{% endif %}>{{ wt.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label class="form-label">Начало</label>
+                <input type="date" name="start_date" class="form-control" value="{{ assignment.start_date }}" required>
+            </div>
+            <div class="col">
+                <label class="form-label">Дедлайн</label>
+                <input type="date" name="end_date" class="form-control" value="{{ assignment.end_date }}" required>
+            </div>
+        </div>
+
+        <div class="mb-3 mt-3">
+            <label class="form-label">Статус</label>
+            <select name="status" class="form-select">
+                <option value="planned" {% if assignment.status == 'planned' %}selected{% endif %}>Запланировано</option>
+                <option value="in_progress" {% if assignment.status == 'in_progress' %}selected{% endif %}>В процессе</option>
+                <option value="completed" {% if assignment.status == 'completed' %}selected{% endif %}>Выполнено</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea name="description" class="form-control" rows="3">{{ assignment.description }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Сохранить изменения</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

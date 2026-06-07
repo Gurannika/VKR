@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Диаграмма Ганта - Учебный план</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls input, .controls select, .controls button {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .controls input:focus, .controls select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .controls button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .gantt-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .gantt-chart {
+            min-width: 100%;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .gantt-header {
+            display: flex;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .gantt-subject-header {
+            width: 200px;
+            padding-right: 20px;
+        }
+
+        .gantt-timeline-header {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        .month-label {
+            text-align: center;
+            padding: 8px 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #555;
+            border-left: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .gantt-subject {
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .gantt-subject:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .subject-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .task-label {
+            width: 200px;
+            padding-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .task-timeline {
+            flex: 1;
+            height: 35px;
+            position: relative;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 3.33%,
+                #e0e0e0 3.33%,
+                #e0e0e0 3.34%
+            );
+            border-radius: 5px;
+        }
+
+        .task-bar {
+            position: absolute;
+            height: 30px;
+            top: 2.5px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .task-bar:hover {
+            transform: scaleY(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .event-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            top: 11.5px;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-dot:hover {
+            transform: scale(1.3);
+            z-index: 10;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .stats h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tooltip {
+            position: absolute;
+            background-color: rgba(51, 51, 51, 0.95);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #666;
+            max-width: 300px;
+            line-height: 1.4;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .gantt-subject-header,
+            .task-label {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Диаграмма Ганта - Учебный план</h1>
+            <a href="{{ url_for('dashboard') }}" class="back-button">← Назад к панели</a>
+        </div>
+        
+        <div class="controls">
+            <input type="month" id="viewMonth" title="Выберите месяц для просмотра" 
+                   style="cursor: pointer; font-weight: bold;">
+            <button onclick="goToToday()">📅 Сегодня</button>
+            <button onclick="refreshChart()">🔄 Обновить</button>
+            <button onclick="exportData()">💾 Экспорт</button>
+            <span id="monthIndicator" style="margin-left: 15px; font-weight: bold; color: #667eea;"></span>
+        </div>
+
+        {% if assignments or events %}
+        <div class="gantt-container">
+            <div class="gantt-chart">
+                <div class="gantt-header">
+                    <div class="gantt-subject-header">Предмет / Работа</div>
+                    <div class="gantt-timeline-header" id="timelineHeader">
+                        <!-- Месяцы будут добавлены динамически -->
+                    </div>
+                </div>
+                <div id="ganttContent">
+                    <!-- Содержимое диаграммы будет добавлено через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff6b6b;"></div>
+                <span>События</span>
+            </div>
+            {% for subject in subjects %}
+            <div class="legend-item">
+                <div class="legend-color" style="background: {{ subject.color }};"></div>
+                <span>{{ subject.name }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="stats">
+            <h2>📈 Статистика</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAssignments">{{ assignments|length }}</div>
+                    <div class="stat-label">Всего работ</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEvents">{{ events|length }}</div>
+                    <div class="stat-label">События</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSubjects">{{ subjects|length }}</div>
+                    <div class="stat-label">Предметов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="upcomingTasks">0</div>
+                    <div class="stat-label">Предстоящие</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <div class="stat-label">Выполнено</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="inProgressTasks">0</div>
+                    <div class="stat-label">В процессе</div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>🎯 Пока нет данных для отображения</h3>
+            <p>Добавьте предметы, работы и события, чтобы увидеть диаграмму Ганта.</p>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('add_subject') }}" class="back-button" style="margin-right: 10px;">📚 Добавить предмет</a>
+                <a href="{{ url_for('add_assignment') }}" class="back-button">📝 Добавить работу</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // Данные из Flask
+        const assignments = {{ assignments|tojson }};
+        const events = {{ events|tojson }};
+        const subjects = {{ subjects_dict|tojson }};
+
+        let timelineStart = new Date();
+        let timelineEnd = new Date();
+        const tooltip = document.getElementById('tooltip');
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            if (assignments.length > 0 || events.length > 0) {
+                calculateTimelineRange();
+                renderTimelineHeader();
+                renderGanttContent();
+                updateStats();
+                setupEventListeners();
+                
+                // Устанавливаем селектор на месяц с данными (не обязательно текущий)
+                const firstDataDate = assignments.length > 0 ? 
+                    new Date(assignments[0].start_date) : 
+                    (events.length > 0 ? new Date(events[0].event_date) : new Date());
+                
+                const defaultMonth = firstDataDate.getFullYear() + '-' + 
+                    String(firstDataDate.getMonth() + 1).padStart(2, '0');
+                
+                document.getElementById('viewMonth').value = defaultMonth;
+                updateMonthIndicator(defaultMonth);
+                
+                // Автоматически скроллим к месяцу с данными
+                setTimeout(() => {
+                    scrollToMonth(defaultMonth);
+                }, 500);
+            } else {
+                // Если нет данных, устанавливаем текущий месяц
+                const today = new Date();
+                const currentMonthValue = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+                document.getElementById('viewMonth').value = currentMonthValue;
+                updateMonthIndicator(currentMonthValue);
+            }
+        });
+
+        function calculateTimelineRange() {
+            const allDates = [];
+            const today = new Date();
+            
+            // Всегда включаем сегодняшнюю дату
+            allDates.push(today);
+            
+            assignments.forEach(assignment => {
+                allDates.push(new Date(assignment.start_date));
+                allDates.push(new Date(assignment.end_date));
+            });
+            
+            events.forEach(event => {
+                allDates.push(new Date(event.event_date));
+            });
+            
+            if (allDates.length > 0) {
+                timelineStart = new Date(Math.min(...allDates));
+                timelineEnd = new Date(Math.max(...allDates));
+                
+                // Расширяем диапазон на 2 месяца в каждую сторону
+                timelineStart.setMonth(timelineStart.getMonth() - 2);
+                timelineStart.setDate(1);
+                timelineEnd.setMonth(timelineEnd.getMonth() + 2);
+                timelineEnd.setDate(0);
+            } else {
+                // Если нет данных, показываем текущий год с центром на сегодня
+                timelineStart = new Date(today.getFullYear(), today.getMonth() - 6, 1);
+                timelineEnd = new Date(today.getFullYear(), today.getMonth() + 6, 0);
+            }
+            
+            console.log('Timeline range calculated:', {
+                start: timelineStart.toDateString(),
+                end: timelineEnd.toDateString(),
+                today: today.toDateString()
+            });
+        }
+
+        function renderTimelineHeader() {
+            const header = document.getElementById('timelineHeader');
+            header.innerHTML = '';
+            
+            const months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 
+                           'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+            
+            const allMonths = [];
+            let current = new Date(timelineStart);
+            
+            // Собираем все месяцы в диапазоне
+            while (current <= timelineEnd) {
+                allMonths.push({
+                    date: new Date(current),
+                    label: `${months[current.getMonth()]} ${current.getFullYear()}`
+                });
+                current.setMonth(current.getMonth() + 1);
+            }
+            
+            // Создаем заголовки месяцев используя ТУ ЖЕ логику что и calculatePosition!
+            allMonths.forEach((month, index) => {
+                const monthLabel = document.createElement('div');
+                monthLabel.className = 'month-label';
+                monthLabel.textContent = month.label;
+                
+                // ИСПРАВЛЕНИЕ: используем calculateMonthPosition вместо собственных вычислений
+                const startPosition = calculateMonthPosition(month.date, true);
+                const endPosition = calculateMonthPosition(month.date, false);
+                const width = Math.max(endPosition - startPosition, 1);
+                
+                // Позиционируем абсолютно
+                monthLabel.style.position = 'absolute';
+                monthLabel.style.left = startPosition + '%';
+                monthLabel.style.width = width + '%';
+                monthLabel.style.textAlign = 'center';
+                monthLabel.style.borderLeft = index === 0 ? 'none' : '1px solid #ddd';
+                
+                console.log('Month positioning:', {
+                    month: month.label,
+                    startPosition: startPosition,
+                    endPosition: endPosition,
+                    width: width
+                });
+                
+                header.appendChild(monthLabel);
+            });
+            
+            // Устанавливаем относительное позиционирование для контейнера
+            header.style.position = 'relative';
+            header.style.height = '40px';
+            
+            console.log('Timeline header rendered with unified positioning:', {
+                monthCount: allMonths.length,
+                timelineStart: timelineStart.toDateString(),
+                timelineEnd: timelineEnd.toDateString()
+            });
+        }
+
+        function renderGanttContent() {
+            const content = document.getElementById('ganttContent');
+            content.innerHTML = '';
+            
+            // Группируем задания по предметам
+            const assignmentsBySubject = {};
+            assignments.forEach(assignment => {
+                if (!assignmentsBySubject[assignment.subject_id]) {
+                    assignmentsBySubject[assignment.subject_id] = [];
+                }
+                assignmentsBySubject[assignment.subject_id].push(assignment);
+            });
+            
+            // Создаем события как отдельную "группу"
+            if (events.length > 0) {
+                const eventsDiv = document.createElement('div');
+                eventsDiv.className = 'gantt-subject';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'subject-title';
+                titleDiv.innerHTML = '<span class="subject-color" style="background-color: #ff6b6b;"></span>События';
+                eventsDiv.appendChild(titleDiv);
+                
+                events.forEach(event => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'gantt-row';
+                    
+                    const labelDiv = document.createElement('div');
+                    labelDiv.className = 'task-label';
+                    labelDiv.textContent = event.title;
+                    
+                    const timelineDiv = document.createElement('div');
+                    timelineDiv.className = 'task-timeline';
+                    
+                    const eventDot = document.createElement('div');
+                    eventDot.className = 'event-dot';
+                    eventDot.style.backgroundColor = event.color || '#ff6b6b';
+                    
+                    const eventDate = new Date(event.event_date);
+                    const position = calculatePosition(eventDate);
+                    eventDot.style.left = `${position}%`;
+                    
+                    eventDot.setAttribute('data-info', 
+                        `Событие: ${event.title}\nДата: ${eventDate.toLocaleDateString('ru-RU')}\nОписание: ${event.description || 'Нет описания'}`);
+                    
+                    timelineDiv.appendChild(eventDot);
+                    rowDiv.appendChild(labelDiv);
+                    rowDiv.appendChild(timelineDiv);
+                    eventsDiv.appendChild(rowDiv);
+                });
+                
+                content.appendChild(eventsDiv);
+            }
+            
+            // Отображаем предметы и их задания
+            Object.keys(assignmentsBySubject).forEach(subjectId => {
+                const subject = subjects[subjectId];
+                if (!subject) return;
+                
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'gantt-subject';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'subject-title';
+                titleDiv.innerHTML = `<span class="subject-color" style="background-color: ${subject.color};"></span>${subject.name}`;
+                subjectDiv.appendChild(titleDiv);
+                
+                assignmentsBySubject[subjectId].forEach(assignment => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'gantt-row';
+                    
+                    const labelDiv = document.createElement('div');
+                    labelDiv.className = 'task-label';
+                    labelDiv.textContent = assignment.title;
+                    
+                    const timelineDiv = document.createElement('div');
+                    timelineDiv.className = 'task-timeline';
+                    
+                    const barDiv = document.createElement('div');
+                    barDiv.className = 'task-bar';
+                    barDiv.style.backgroundColor = subject.color;
+                    
+                    const startDate = new Date(assignment.start_date);
+                    const endDate = new Date(assignment.end_date);
+                    const startPos = calculatePosition(startDate);
+                    const endPos = calculatePosition(endDate);
+                    const width = Math.max(endPos - startPos, 2);
+                    
+                    barDiv.style.left = `${startPos}%`;
+                    barDiv.style.width = `${width}%`;
+                    
+                    const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                    barDiv.textContent = `${duration} дн.`;
+                    
+                    barDiv.setAttribute('data-info', 
+                        `${assignment.work_type_name}: ${assignment.title}\nПредмет: ${subject.name}\nНачало: ${startDate.toLocaleDateString('ru-RU')}\nКонец: ${endDate.toLocaleDateString('ru-RU')}\nСтатус: ${getStatusText(assignment.status)}\nОписание: ${assignment.description || 'Нет описания'}`);
+                    
+                    timelineDiv.appendChild(barDiv);
+                    rowDiv.appendChild(labelDiv);
+                    rowDiv.appendChild(timelineDiv);
+                    subjectDiv.appendChild(rowDiv);
+                });
+                
+                content.appendChild(subjectDiv);
+            });
+        }
+
+        function calculatePosition(date) {
+            const totalDays = (timelineEnd - timelineStart) / (1000 * 60 * 60 * 24);
+            const daysPassed = (date - timelineStart) / (1000 * 60 * 60 * 24);
+            const position = (daysPassed / totalDays) * 100;
+            
+            // Отладочная информация
+            console.log('calculatePosition:', {
+                date: date.toDateString(),
+                timelineStart: timelineStart.toDateString(),
+                timelineEnd: timelineEnd.toDateString(),
+                totalDays: totalDays,
+                daysPassed: daysPassed,
+                position: position
+            });
+            
+            return Math.max(0, Math.min(100, position));
+        }
+
+        // Новая функция для позиционирования месяцев - использует ту же логику!
+        function calculateMonthPosition(monthDate, isStart = true) {
+            const monthStart = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+            const monthEnd = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0);
+            
+            // Ограничиваем месяц временным диапазоном (как в оригинальной функции)
+            const actualStart = new Date(Math.max(monthStart.getTime(), timelineStart.getTime()));
+            const actualEnd = new Date(Math.min(monthEnd.getTime(), timelineEnd.getTime()));
+            
+            const targetDate = isStart ? actualStart : actualEnd;
+            return calculatePosition(targetDate);
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'planned': return 'Запланировано';
+                case 'in_progress': return 'В процессе';
+                case 'completed': return 'Выполнено';
+                default: return 'Неизвестно';
+            }
+        }
+
+        function setupEventListeners() {
+            // Добавляем обработчики для tooltip
+            document.addEventListener('mouseover', function(e) {
+                if (e.target.classList.contains('task-bar') || e.target.classList.contains('event-dot')) {
+                    const info = e.target.getAttribute('data-info');
+                    tooltip.textContent = info;
+                    tooltip.classList.add('show');
+                }
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (tooltip.classList.contains('show')) {
+                    tooltip.style.left = (e.pageX + 10) + 'px';
+                    tooltip.style.top = (e.pageY - 40) + 'px';
+                }
+            });
+
+            document.addEventListener('mouseout', function(e) {
+                if (e.target.classList.contains('task-bar') || e.target.classList.contains('event-dot')) {
+                    tooltip.classList.remove('show');
+                }
+            });
+
+            // Обработчик изменения месяца
+            document.getElementById('viewMonth').addEventListener('change', function() {
+                const selectedValue = this.value;
+                if (selectedValue) {
+                    scrollToMonth(selectedValue);
+                    updateMonthIndicator(selectedValue);
+                }
+            });
+        }
+
+        function updateMonthIndicator(monthValue) {
+            const indicator = document.getElementById('monthIndicator');
+            if (indicator && monthValue) {
+                const [year, month] = monthValue.split('-');
+                const monthName = getMonthName(parseInt(month) - 1);
+                indicator.textContent = `Просмотр: ${monthName} ${year}`;
+            }
+        }
+
+        function updateStats() {
+            const today = new Date();
+            let upcoming = 0;
+            let completed = 0;
+            let inProgress = 0;
+
+            assignments.forEach(assignment => {
+                const endDate = new Date(assignment.end_date);
+                const startDate = new Date(assignment.start_date);
+                
+                if (assignment.status === 'completed') {
+                    completed++;
+                } else if (assignment.status === 'in_progress') {
+                    inProgress++;
+                } else if (startDate > today) {
+                    upcoming++;
+                }
+            });
+
+            document.getElementById('upcomingTasks').textContent = upcoming;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('inProgressTasks').textContent = inProgress;
+        }
+
+        function goToToday() {
+            const today = new Date();
+            const todayMonthValue = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+            
+            console.log('goToToday called:', {
+                today: today.toDateString(),
+                todayMonthValue: todayMonthValue,
+                currentTimelineStart: timelineStart.toDateString(),
+                currentTimelineEnd: timelineEnd.toDateString()
+            });
+            
+            // Обновляем селектор месяца на текущий месяц
+            document.getElementById('viewMonth').value = todayMonthValue;
+            
+            // Скроллим к текущему месяцу
+            scrollToMonth(todayMonthValue);
+            
+            // Показываем маркер сегодняшнего дня через задержку
+            setTimeout(() => {
+                highlightToday();
+                
+                // Дополнительная проверка скролла
+                const ganttContainer = document.querySelector('.gantt-container');
+                if (ganttContainer) {
+                    console.log('Final scroll check:', {
+                        scrollLeft: ganttContainer.scrollLeft,
+                        scrollWidth: ganttContainer.scrollWidth,
+                        clientWidth: ganttContainer.clientWidth,
+                        canScroll: ganttContainer.scrollWidth > ganttContainer.clientWidth
+                    });
+                }
+            }, 500);
+            
+            // Обновляем индикатор
+            updateMonthIndicator(todayMonthValue);
+        }
+
+        function highlightToday() {
+            // Убираем предыдущие маркеры
+            document.querySelectorAll('.today-marker, .today-label').forEach(el => {
+                el.remove();
+            });
+            
+            const today = new Date();
+            console.log('highlightToday called:', {
+                today: today.toDateString(),
+                timelineStart: timelineStart.toDateString(),
+                timelineEnd: timelineEnd.toDateString()
+            });
+            
+            // Проверяем, находится ли сегодняшняя дата в пределах временного диапазона
+            if (today < timelineStart || today > timelineEnd) {
+                console.log('Today is outside current timeline range');
+                showNotification(`Сегодняшняя дата (${today.toLocaleDateString('ru-RU')}) находится вне текущего диапазона диаграммы`);
+                return;
+            }
+            
+            const todayPosition = calculatePosition(today);
+            console.log('Today marker position:', todayPosition);
+            
+            if (todayPosition < 0 || todayPosition > 100) {
+                console.warn('Invalid today position:', todayPosition);
+                return;
+            }
+            
+            // ИСПРАВЛЕНИЕ: Позиционируем маркер относительно timeline-header, а не gantt-chart!
+            const timelineHeader = document.getElementById('timelineHeader');
+            if (timelineHeader) {
+                // Вертикальная линия
+                const todayMarker = document.createElement('div');
+                todayMarker.className = 'today-marker';
+                todayMarker.style.cssText = `
+                    position: absolute;
+                    left: ${todayPosition}%;
+                    top: 40px;
+                    height: calc(100vh - 200px);
+                    width: 3px;
+                    background: linear-gradient(to bottom, #ffc107, #fd7e14);
+                    z-index: 1000;
+                    pointer-events: none;
+                    box-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+                    border-radius: 2px;
+                `;
+                
+                // Подпись к маркеру
+                const todayLabel = document.createElement('div');
+                todayLabel.className = 'today-label';
+                todayLabel.style.cssText = `
+                    position: absolute;
+                    left: ${todayPosition}%;
+                    top: 0px;
+                    transform: translateX(-50%);
+                    background: #ffc107;
+                    color: #000;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    font-size: 12px;
+                    font-weight: bold;
+                    z-index: 1001;
+                    pointer-events: none;
+                    white-space: nowrap;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+                `;
+                todayLabel.textContent = `Сегодня (${today.getDate()}.${String(today.getMonth() + 1).padStart(2, '0')})`;
+                
+                // Добавляем в тот же контейнер, что и заголовки месяцев
+                timelineHeader.appendChild(todayMarker);
+                timelineHeader.appendChild(todayLabel);
+                
+                console.log('Today marker successfully added to timeline header');
+                showNotification(`Показана сегодняшняя дата: ${today.toLocaleDateString('ru-RU')}`);
+                
+                // Проверяем выравнивание с заголовком месяца
+                const monthLabels = timelineHeader.querySelectorAll('.month-label');
+                let alignedMonth = 'не найден';
+                
+                monthLabels.forEach(label => {
+                    const labelRect = label.getBoundingClientRect();
+                    const headerRect = timelineHeader.getBoundingClientRect();
+                    const labelPosition = ((labelRect.left - headerRect.left) / headerRect.width) * 100;
+                    const labelWidth = (labelRect.width / headerRect.width) * 100;
+                    
+                    if (todayPosition >= labelPosition && todayPosition <= labelPosition + labelWidth) {
+                        alignedMonth = label.textContent;
+                    }
+                });
+                
+                console.log('Alignment check:', {
+                    todayPosition: todayPosition,
+                    alignedMonth: alignedMonth,
+                    expectedMonth: `${['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'][today.getMonth()]} ${today.getFullYear()}`
+                });
+                
+                // Убираем маркер через 5 секунд
+                setTimeout(() => {
+                    if (todayMarker.parentNode) todayMarker.remove();
+                    if (todayLabel.parentNode) todayLabel.remove();
+                }, 5000);
+            }
+        }
+
+        function scrollToMonth(monthValue) {
+            if (!monthValue) return;
+            
+            const [year, month] = monthValue.split('-');
+            const targetDate = new Date(parseInt(year), parseInt(month) - 1, 15);
+            const today = new Date();
+            
+            console.log('scrollToMonth called:', {
+                monthValue: monthValue,
+                targetDate: targetDate.toDateString(),
+                today: today.toDateString(),
+                currentTimelineStart: timelineStart.toDateString(),
+                currentTimelineEnd: timelineEnd.toDateString()
+            });
+            
+            // Проверяем, нужно ли расширить временной диапазон
+            let needsExpansion = targetDate < timelineStart || targetDate > timelineEnd;
+            
+            if (needsExpansion) {
+                console.log('Expanding timeline to include target month...');
+                
+                // Определяем новый диапазон, включающий и данные, и целевой месяц
+                const allDates = [targetDate, today];
+                
+                assignments.forEach(assignment => {
+                    allDates.push(new Date(assignment.start_date));
+                    allDates.push(new Date(assignment.end_date));
+                });
+                
+                events.forEach(event => {
+                    allDates.push(new Date(event.event_date));
+                });
+                
+                const minDate = new Date(Math.min(...allDates));
+                const maxDate = new Date(Math.max(...allDates));
+                
+                // Расширяем диапазон на 2 месяца в каждую сторону
+                timelineStart = new Date(minDate);
+                timelineStart.setMonth(timelineStart.getMonth() - 2);
+                timelineStart.setDate(1);
+                
+                timelineEnd = new Date(maxDate);
+                timelineEnd.setMonth(timelineEnd.getMonth() + 2);
+                timelineEnd.setDate(0);
+                
+                console.log('New timeline range:', {
+                    start: timelineStart.toDateString(),
+                    end: timelineEnd.toDateString()
+                });
+                
+                // Перерендериваем диаграмму
+                renderTimelineHeader();
+                renderGanttContent();
+            }
+            
+            // Вычисляем позицию для скролла
+            const position = calculatePosition(targetDate);
+            const ganttContainer = document.querySelector('.gantt-container');
+            
+            console.log('Scroll calculation:', {
+                position: position,
+                targetDate: targetDate.toDateString()
+            });
+            
+            if (ganttContainer && position >= 0 && position <= 100) {
+                const containerWidth = ganttContainer.clientWidth;
+                const contentWidth = ganttContainer.scrollWidth;
+                
+                // Вычисляем правильную позицию скролла
+                const targetScrollLeft = (position / 100) * contentWidth;
+                const centeredScrollLeft = Math.max(0, targetScrollLeft - (containerWidth / 2));
+                
+                console.log('Scrolling details:', {
+                    position: position,
+                    containerWidth: containerWidth,
+                    contentWidth: contentWidth,
+                    targetScrollLeft: targetScrollLeft,
+                    centeredScrollLeft: centeredScrollLeft,
+                    currentScrollLeft: ganttContainer.scrollLeft
+                });
+                
+                // Пробуем разные способы скролла
+                try {
+                    // Способ 1: scrollTo с behavior
+                    ganttContainer.scrollTo({
+                        left: centeredScrollLeft,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Способ 2: прямое присвоение через небольшую задержку (если первый не сработал)
+                    setTimeout(() => {
+                        if (Math.abs(ganttContainer.scrollLeft - centeredScrollLeft) > 50) {
+                            console.log('Fallback scroll method');
+                            ganttContainer.scrollLeft = centeredScrollLeft;
+                        }
+                    }, 100);
+                    
+                    showNotification(`Переход к ${getMonthName(parseInt(month) - 1)} ${year}`);
+                    
+                } catch (error) {
+                    console.error('Scroll error:', error);
+                    // Резервный способ
+                    ganttContainer.scrollLeft = centeredScrollLeft;
+                    showNotification(`Переход к ${getMonthName(parseInt(month) - 1)} ${year} (резервный метод)`);
+                }
+                
+            } else {
+                console.warn('Invalid scroll position or container not found:', { position, ganttContainer });
+                showNotification(`Не удалось найти ${getMonthName(parseInt(month) - 1)} ${year} на диаграмме`);
+            }
+        }
+
+        function getMonthName(monthIndex) {
+            const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                           'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+            return months[monthIndex];
+        }
+
+        function showNotification(message) {
+            // Создаем временное уведомление
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(102, 126, 234, 0.9);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                z-index: 1000;
+                font-size: 14px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                transition: opacity 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Убираем уведомление через 2 секунды
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 2000);
+        }
+
+        function refreshChart() {
+            window.location.reload();
+        }
+
+        function exportData() {
+            const data = {
+                assignments: assignments,
+                events: events,
+                subjects: subjects,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gantt_data_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!-- templates/add_subject.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow" style="width: 30rem;">
+        <div class="card-header bg-info text-white text-center">
+            <h3>📚 Добавить предмет</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_subject') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Название предмета:</label>
+                    <input type="text" id="name" name="name" class="form-control" required 
+                           placeholder="Например: Математический анализ">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Описание (необязательно):</label>
+                    <textarea id="description" name="description" class="form-control" rows="3" 
+                              placeholder="Дополнительная информация о предмете"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="color" class="form-label">Цвет для диаграммы:</label>
+                    <div class="input-group">
+                        <input type="color" id="color" name="color" class="form-control form-control-color" 
+                               value="#3498db" title="Выберите цвет">
+                        <input type="text" class="form-control" id="colorText" value="#3498db" readonly>
+                    </div>
+                    <small class="form-text text-muted">
+                        Этот цвет будет использоваться для отображения предмета в диаграмме Ганта
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn btn-info w-100">📚 Добавить предмет</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    ← Назад к панели
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const colorPicker = document.getElementById('color');
+    const colorText = document.getElementById('colorText');
+    
+    colorPicker.addEventListener('change', function() {
+        colorText.value = this.value;
+    });
+    
+    colorText.addEventListener('input', function() {
+        if (this.value.match(/^#[0-9A-F]{6}$/i)) {
+            colorPicker.value = this.value;
+        }
+    });
+});
+</script>
+{% endblock %}

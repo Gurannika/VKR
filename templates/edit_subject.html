@@ -1,0 +1,43 @@
+<!-- templates/edit_subject.html -->
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow" style="width: 30rem;">
+        <div class="card-header bg-primary text-white text-center">
+            <h3>Редактировать предмет</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('edit_subject', id=subject.id) }}">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Название предмета:</label>
+                    <input type="text" id="title" name="title" value="{{ subject.title }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="assignment_type" class="form-label">Тип задания:</label>
+                    <select id="assignment_type" name="assignment_type" class="form-control" required>
+                        {% for type in types %}
+                            <option value="{{ type }}" {% if type == subject.assignment_type %}selected{% endif %}>{{ type }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="start_date" class="form-label">Дата начала:</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ subject.start_date }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="end_date" class="form-label">Дата окончания:</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ subject.end_date }}" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="additional_info" class="form-label">Дополнительная информация:</label>
+                    <textarea id="additional_info" name="additional_info" class="form-control" rows="3">{{ subject.additional_info }}</textarea>
+                </div>                
+                <button type="submit" class="btn btn-success w-100">Сохранить</button>
+            </form>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary w-100 mt-3">Вернуться назад</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
